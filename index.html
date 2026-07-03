@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostWriter Web</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --primary: #0099ff;
+            --primary-hover: #0077cc;
+            --border-color: #dddddd;
+            --accent-success: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1000px; /* 横並びに対応するため少し幅を広げました */
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .app-logo-container {
+            text-align: center; /* 画像を中央に寄せる */
+            margin-bottom: 10px; /* タイトルとの間の余白 */
+        }
+
+        .app-logo {
+            max-width: 200px; /* 画像の最大横幅（お好みのサイズに調整してください） */
+            height: auto;     /* 縦横比を維持 */
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 10px;
+        }
+
+        .config-section {
+            background-color: #fff9e6;
+            border: 1px solid #ffeeba;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .config-section label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #856404;
+        }
+
+        .config-section input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ffe8a1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        .input-section label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 153, 255, 0.15);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #paste-btn {
+            background-color: #ebebeb;
+            color: var(--text-main);
+        }
+
+        #paste-btn:hover {
+            background-color: #dddddd;
+        }
+
+        .action-btn {
+            background-color: var(--primary);
+            color: white;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: #cccccc !important;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-section {
+            margin-top: 30px;
+        }
+
+        .output-section h2 {
+            font-size: 18px;
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* 横並びを実現するためのテーブルレイアウトコンテナ */
+        .output-container-row {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            border-spacing: 12px 0; /* ボックス間の横の隙間 */
+            margin-left: -12px; /* 隙間の微調整 */
+            margin-right: -12px;
+        }
+
+        .output-column {
+            display: table-cell;
+            vertical-align: top;
+        }
+
+        .output-box {
+            background: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            height: 100%;
+        }
+
+        .output-box textarea {
+            height: 180px; /* 横並びになって横幅が狭まる分、高さを少し広げて見やすく調整 */
+            background: transparent;
+            border: none;
+            resize: none;
+            padding: 0;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .output-box textarea:focus {
+            box-shadow: none;
+            border-color: transparent;
+        }
+
+        .copy-btn {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 12px;
+            font-size: 12px;
+            width: 100%; /* ボタンを横幅いっぱいに配置して押しやすく */
+            text-align: center;
+        }
+
+        .copy-btn:hover {
+            background-color: #f1f1f1;
+            border-color: #bbbbbb;
+        }
+
+        .copy-btn.copied {
+            background-color: var(--accent-success);
+            color: white;
+            border-color: var(--accent-success);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="app-logo-container">
+        <img src="ghostwriter.png" alt="GhostWriter ロゴ" class="app-logo">
+    </div>
+    <h1>GhostWriter Web</h1>
+
+    <!-- APIキー設定エリア -->
+    <div class="config-section">
+        <label for="api-key">Gemini API Key</label>
+        <input type="password" id="api-key" placeholder="AIZA... (入力内容はブラウザのLocalStorageに保存されます)">
+    </div>
+
+    <!-- 入力エリア -->
+    <div class="input-section">
+        <label for="text-input">入力テキスト</label>
+        <button type="button" id="paste-btn">クリップボードから貼り付け</button>
+        <textarea id="text-input" placeholder="ここに推敲・続きを書きたい文章を入力してください。"></textarea>
+        
+        <div class="button-group">
+            <button type="button" class="action-btn" id="btn-summarize" data-type="Summarize">簡潔に</button>
+            <button type="button" class="action-btn" id="btn-formalize" data-type="Formalize">丁寧に</button>
+            <button type="button" class="action-btn" id="btn-casualize" data-type="Casualize">フレンドリー</button>
+            <button type="button" class="action-btn" id="btn-generate" data-type="Generate">続き書いて</button>
+        </div>
+        <div class="button-group">
+            <button type="button" class="action-btn" id="btn-samuraize" data-type="Samuraize">時代劇</button>
+            <button type="button" class="action-btn" id="btn-sarcastify" data-type="Sarcastify">皮肉</button>
+            <button type="button" class="action-btn" id="btn-kansai" data-type="Kansai">関西風</button>
+            <button type="button" class="action-btn" id="btn-tohoku" data-type="Tohoku">東北風</button>
+        </div>
+    </div>
+
+    <!-- 出力エリア -->
+    <div class="output-section">
+        <h2>生成結果 (3パターン)</h2>
+        
+        <div class="output-container-row">
+            <!-- パターン 1 -->
+            <div class="output-column">
+                <div class="output-box">
+                    <textarea id="result-output1" readonly placeholder="パターン 1"></textarea>
+                    <button type="button" class="copy-btn" data-target="result-output1">コピー</button>
+                </div>
+            </div>
+
+            <!-- パターン 2 -->
+            <div class="output-column">
+                <div class="output-box">
+                    <textarea id="result-output2" readonly placeholder="パターン 2"></textarea>
+                    <button type="button" class="copy-btn" data-target="result-output2">コピー</button>
+                </div>
+            </div>
+
+            <!-- パターン 3 -->
+            <div class="output-column">
+                <div class="output-box">
+                    <textarea id="result-output3" readonly placeholder="パターン 3"></textarea>
+                    <button type="button" class="copy-btn" data-target="result-output3">コピー</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // クラス定数・不変の入力例の定義
+    const FORMALIZE_INPUT_EXAMPLE = "お疲れ様です。下記質問がありましたのでご確認を宜しくお願い致します。尚、この方は昨日にシフト管理システム上で退職扱いとなっておりましたので、総務にお願いし従業員管理システムを在職扱いししていただきその後、ログインできるようにしていただいた方です。現在、シフト管理システム上は退職扱いに戻っており、総務に確認したところ、変わらず在職扱いししているとのことシフト管理システム上で退職扱いになっている原因が不明となりますのでご調査願えないでしょうか？";
+    const FORMALIZE_OUTPUT_EXAMPLE1 = "お疲れ様です。下記の件についてご確認をお願いいたします。昨日、シフト管理システム上で退職扱いとなっていた方がおり、総務にて従業員管理システムを在職扱いに変更し、ログイン可能な状態にしていただきました。しかし、現在もシフト管理システム上では退職扱いとなっており、原因が不明です。総務に確認したところ、従業員管理システムでは在職扱いとのことでした。お手数をおかけしますが、シフト管理システムで退職扱いとなっている原因についてご調査いただけますでしょうか。";
+    const FORMALIZE_OUTPUT_EXAMPLE2 = "お疲れ様です。シフト管理システムに関する質問です。昨日、退職扱いとなっていた従業員の方について、総務にて従業員管理システムを在職扱いに変更し、ログインできるように対応していただきました。しかし、現状シフト管理システムでは退職扱いのままとなっており、原因が特定できておりません。総務には在職扱いの確認が取れております。お忙しいところ恐縮ですが、シフト管理システム上で退職扱いとなっている原因について調査をお願いできますでしょうか。";
+    const FORMALIZE_OUTPUT_EXAMPLE3 = "お疲れ様です。シフト管理システムの状況について確認させてください。昨日、退職扱いとなっていた従業員の方の件で、総務が従業員管理システムを在職扱いに修正し、ログイン可能となりました。しかし、現在シフト管理システムでは再び退職扱いとなっており、原因が不明です。総務からは従業員管理システムは在職扱いのままとの回答を得ています。つきましては、シフト管理システムで退職扱いとなっている原因の調査をお願いできますでしょうか。";
+
+    const CASUALIZE_INPUT_EXAMPLE = "お疲れ様です。下記質問がありましたのでご確認を宜しくお願い致します。尚、この方は昨日にシフト管理システム上で退職扱いとなっておりましたので、総務にお願いし従業員管理システムを在職扱いししていただきその後、ログインできるようにしていただいた方です。現在、シフト管理システム上は退職扱いに戻っており、総務に確認したところ、変わらず在職扱いししているとのことシフト管理システム上で退職扱いになっている原因が不明となりますのでご調査願えないでしょうか？"
+    const CASUALIZE_OUTPUT_EXAMPLE1 = "お疲れ様です！ちょっと確認してほしいことがあるんだけど、昨日、シフト管理システムで退職扱いになっちゃってた人がいて。総務に頼んで、従業員管理システムを在職中に直してもらって、やっとログインできるようになったんだよね。でも、今見たらまた退職扱いになっちゃってて…。総務には在職中だって言われてるから、原因がわからなくて困ってるんだ。ちょっと原因を調べてもらえないかな？"
+    const CASUALIZE_OUTPUT_EXAMPLE2 = "お疲れ様です！シフト管理システムの件で、ちょっと質問させてください。昨日、退職扱いになっちゃってた人がいて、総務に在職中に直してもらって、ログインできるようになったんだけど、また退職扱いになっちゃってるみたいなんだよね。総務には確認済みで、在職中って言われてるんだけど、シフト管理システムだけ退職扱いになってる原因がわからなくて…。お手数おかけしますが、原因の調査をお願いできますでしょうか？"
+    const CASUALIZE_OUTPUT_EXAMPLE3 = "お疲れ様です！シフト管理システムの件で、ちょっと困ってることがあって…。昨日、退職扱いになっちゃってた人が、総務に直してもらってログインできるようになったんだけど、また退職扱いになっちゃってるみたいなんだよね。総務には在職中って確認してるんだけど、原因がわからなくて…。ちょっと調べてもらってもいいですか？"
+
+    const GENERATE_INPUT_EXAMPLE = "お疲れ様です。前回発生したケースでも、最初試してもらった時は、「試してみたのですが、アプリは起動しませんでした。」との連絡でした。その後、おそらく何回か試してもらった後、起動できるようになったという前例があります。";
+    const GENERATE_OUTPUT_EXAMPLE1 = "大変お手数をおかけしますが、今回も同様の状況である可能性も考慮し、何度かお試しいただけますでしょうか。もしそれでも起動しない場合は、詳細な状況（エラーメッセージなど）をご連絡いただけますと幸いです。";
+    const GENERATE_OUTPUT_EXAMPLE2 = "今回の件も、以下のいずれかの原因で一時的に起動しない状態になっている可能性があります。「ネットワーク環境の不安定さ」「アプリのキャッシュデータの問題」「端末の一時的な不具合」つきましては、以下の点をご確認いただけますでしょうか。「ネットワーク環境の確認（Wi-Fi/モバイルデータ通信の切り替えなど）」「アプリの再起動」「端末の再起動」上記をお試しいただいても改善しない場合は、詳細な状況（エラーメッセージなど）をご連絡いただけますと幸いです。";
+    const GENERATE_OUTPUT_EXAMPLE3 = "この現象は、アプリの起動時に必要なライブラリの読み込みが不安定になることで発生する可能性があります。つきましては、以下の手順でアプリの起動をお試しいただけますでしょうか。「端末の再起動」「アプリのキャッシュ削除」「アプリの再インストール」上記をお試しいただいても改善しない場合は、お手数ですが、端末のOSバージョン、アプリのバージョン、エラーメッセージなどの情報をご連絡いただけますでしょうか。原因特定に役立てさせていただきます。";
+
+    const SAMURAIZE_INPUT_EXAMPLE = "お疲れ様です。下記質問がありましたのでご確認を宜しくお願い致します。尚、この方は昨日にシフト管理システム上で退職扱いとなっておりましたので、総務にお願いし従業員管理システムを在職扱いししていただきその後、ログインできるようにしていただいた方です。現在、シフト管理システム上は退職扱いに戻っており、総務に確認したところ、変わらず在職扱いししているとのことシフト管理システム上で退職扱いになっている原因が不明となりますのでご調査願えないでしょうか？";
+    const SAMURAIZE_OUTPUT_EXAMPLE1 = "拙者、恐縮ながら申し上げまする。何卒、ご確認賜りたく存ずる。さて、この御方、昨日は当番管理なるからくりにて退職扱いとなりしものの、お上のご尽力により、従業員管理のからくりにて在職として扱われ、その後、出仕も叶いし者なり。しかしながら、今や当番管理の仕組みにて再び退職扱いとなり、お上に確認いたせども、在職として扱われているとの由。いったい何ゆえ、このような不可思議な事態となりしや？お調べくださるよう、伏してお願い申し上げる。"
+    const SAMURAIZE_OUTPUT_EXAMPLE2 = "へい、お疲れさんでござる。さてさて、ちと妙な話がございましてな。昨日、退職扱いになった御方、お上に頼んで在職扱いに戻してもらったはずなんでござんすが、当番管理のからくりはどうやら聞く耳持たんようでしてな。今はまた退職扱いに戻っちまっておるんでさぁ。お上に聞いてみたところ、向こうは変わらず在職扱いってことなんで、こりゃいったいどちらを信じりゃいいのやら…。何卒、この奇妙な騒動の裏を探っていただけるとありがたいんでさぁ。"
+    const SAMURAIZE_OUTPUT_EXAMPLE3 = "ふむ、お主、よく聞け！かような不可思議なる事態、見過ごすわけにはまいらぬ。昨日、退職扱いとなりし者、お上にて在職に戻したとのことなれど、当番管理のからくりはそれをよしとはせぬようじゃ。まこと、信じがたき事態よな！今もなお、退職扱いに戻されておるとのこと、いったい何者の仕業か、まこと興味深きところよ。速やかに調査を進め、真相を突き止めるべし！"
+
+    const SARACTASTIFY_INPUT_EXAMPLE = "お疲れ様です。下記質問がありましたのでご確認を宜しくお願い致します。尚、この方は昨日にシフト管理システム上で退職扱いとなっておりましたので、総務にお願いし従業員管理システムを在職扱いししていただきその後、ログインできるようにしていただいた方です。現在、シフト管理システム上は退職扱いに戻っており、総務に確認したところ、変わらず在職扱いししているとのことシフト管理システム上で退職扱いになっている原因が不明となりますのでご調査願えないでしょうか？"
+    const SARACTASTIFY_OUTPUT_EXAMPLE1 = "お疲れ様です。大変お忙しいところ恐縮ですが、またしても謎の現象が発生しております。昨日退職扱いになった方を総務にお願いして在職扱いに戻したはずですが、なんとシフト管理システムでは再び退職扱いに逆戻り！まるで魔法のようですね。総務の方に確認したところ、在職扱いは変わらずとのことなので、どうやらこのシステムは独自の意思を持っているようです。もしかして、システムが社員を選別しているのでしょうか？ぜひ、この神秘的な挙動の解明をお願いできますでしょうか？"
+    const SARACTASTIFY_OUTPUT_EXAMPLE2 = "お疲れ様です。なんとも不思議な現象が発生しております！昨日退職扱いになっていた方を総務にお願いして在職扱いにしたのですが、シフト管理システムはどうやらこの事実を受け入れたくないようです。現在、システム上では退職扱いに戻っていますが、総務では在職扱いのままとのこと。システムと総務、どちらを信用すべきか悩ましいところですね。AIの時代とは言え、システムが独断で社員を辞めさせる機能が搭載されていないことを祈ります。原因を解明いただけますでしょうか？"
+    const SARACTASTIFY_OUTPUT_EXAMPLE3 = "お疲れ様です。ここに新しい職場ミステリーが誕生しました！昨日、退職扱いとなった方を総務で在職扱いに戻したはずですが、シフト管理システムはその決定に納得がいかなかったようです。現在、見事に退職扱いへ逆戻り。私の「在職」という概念が時代遅れなのか、それともシステムが『退職すべき人リスト』をこっそり持っているのか…いずれにせよ、人間よりもシステムの意思が強いことは明らかですね。ぜひ、この不思議な現象の調査をお願いしたく存じます。"
+
+    const KANSAI_INPUT_EXAMPLE = "お疲れ様です。下記質問がありましたのでご確認を宜しくお願い致します。尚、この方は昨日にシフト管理システム上で退職扱いとなっておりましたので、総務にお願いし従業員管理システムを在職扱いししていただきその後、ログインできるようにしていただいた方です。現在、シフト管理システム上は退職扱いに戻っており、総務に確認したところ、変わらず在職扱いししているとのことシフト管理システム上で退職扱いになっている原因が不明となりますのでご調査願えないでしょうか？"
+    const KANSAI_OUTPUT_EXAMPLE1 = "お疲れ様ですー。下の質問来てるんで確認よろしくです！てかこの人、昨日シフト管理システムで退職扱いになってたから、総務にお願いして従業員システムの方を在職に変えてもらって、やっとログインできるようにしてもらった人やねんな。やのに今見たら、シフトシステムだけ退職扱いに戻ってもうててん。総務に確認したら「うちは変わらず在職のままやで」って言うてんねんけど、なんでシフトシステムだけ退職になってるんか原因が謎すぎるから、ちょっと調べてもらえへん？"
+    const KANSAI_OUTPUT_EXAMPLE2 = "おおきに！下の質問、ちょっと見ておくんなはれ。言うてな、この御方、昨日シフト管理システムの方で退職扱いになってはりましてん。そやさかい、総務の旦那にお願いして従業員システムを在職扱いにしてもろて、そんでログインできるようにしてもろた訳でんがな。それがアンタ、今見たらシフトシステムがまた退職扱いに戻ってしもてますねん。総務に確認したら「うちは変わらず在職のままやで」って言わはるし、なんでシフトシステムだけ退職になってるんか、ワテらには原因がさっぱり分かりまへんねや。スンマセンけど、いっぺん調べてはもらえまへんやろか？"
+    const KANSAI_OUTPUT_EXAMPLE3 = "お疲れ様でございます。下に質問が届いておりますよって、ご確認よろしくお頼み申します。こちらの御方な、昨日の時点ではシフト管理システムで退職扱いになってはったんです。そやさかい、総務の方にお願いして従業員システムを在職扱いに変えていただきまして、それからログインできるようにしていただいた御方なんですわ。それが今、シフトシステムの方ではまた退職扱いに戻ってしもてはって……。総務の方に伺いましたら、あちらは変わらず在職扱いにしてはるとのことなんです。なんでシフトシステムだけ退職扱いになってしもてるんか、原因がよう分かりまへんので、ちょっと調べておくれやす。"
+
+    const TOHOKU_INPUT_EXAMPLE = "お疲れ様です。下記質問がありましたのでご確認を宜しくお願い致します。尚、この方は昨日にシフト管理システム上で退職扱いとなっておりましたので、総務にお願いし従業員管理システムを在職扱いししていただきその後、ログインできるようにしていただいた方です。現在、シフト管理システム上は退職扱いに戻っており、総務に確認したところ、変わらず在職扱いししているとのことシフト管理システム上で退職扱いになっている原因が不明となりますのでご調査願えないでしょうか？"
+    const TOHOKU_OUTPUT_EXAMPLE1 = "お疲れ様だっちゃ。下の質問きてたから確認よろしくね。この人さ、昨日シフト管理システムで退職扱いになってたから、総務にお願いして従業員システムば在職扱いにしてもらって、ログインできるようにしてもらった人だっちゃ。それが今、シフトシステムの方は退職扱いに戻ってしまっててさ。総務さ確認したら、相変わらず在職扱いにしてるって言うのっしゃ。なんでシフトシステムだけ退職扱いになってるんだか原因がわがんねから、ちょっと調べてけろ。"
+    const TOHOKU_OUTPUT_EXAMPLE2 = "お疲れ様だの。下の質問あったはんで、確認よろしく頼むじゃ。この人、昨日シフト管理システムで退職さなってらだはんで、総務さ頼んで従業員システムば在職さしてもらって、ログインできるようにしてもらった人だね。そいだばって今、シフトシステムの方は退職扱いに戻ってまってら。総務さ確認したらば、変わらず在職さしてるって言うはんで、なんでシフトシステムだけ退職さなってまるんだか、原因サッパリわがねの。お手数だばって、ちょっくら調べてけねが？"
+    const TOHOKU_OUTPUT_EXAMPLE3 = "お疲れ様でございます。下の質問あったもんだから、確認よろしくなんだ。この人なんかけんちょも、昨日シフト管理システムで退職扱いになってたべ。だから総務にお願いして従業員システムを在職扱いにしてもらって、ログインできるようにしてもらった人なんだ。それが今、シフトシステムの方は退職扱いに戻っちまってさ。総務さ確認したら、変わらず在職扱いにしてるって言うんだなし。なんでシフトシステムだけ退職扱いになってんだか原因がわがんねぇから、ちょっと調べてくなんしょ。"
+
+
+    // 画面ロード時にLocalStorageからAPIキーを復元
+    const apiKeyInput = document.getElementById('api-key');
+    const savedKey = localStorage.getItem('ghostwriter_api_key');
+    if (savedKey) {
+        apiKeyInput.value = savedKey;
+    }
+
+    // APIキーが変更されたら保存
+    apiKeyInput.addEventListener('input', () => {
+        localStorage.setItem('ghostwriter_api_key', apiKeyInput.value.trim());
+    });
+
+    // クリップボードから貼り付けボタン
+    document.getElementById('paste-btn').addEventListener('click', async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            document.getElementById('text-input').value = text;
+        } catch (err) {
+            alert('クリップボードの読み込みに失敗しました。ブラウザのアクセス権限を確認してください。');
+        }
+    });
+
+    // コピーボタンの処理
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const targetId = btn.getAttribute('data-target');
+            const textarea = document.getElementById(targetId);
+            if (!textarea.value) return;
+
+            try {
+                await navigator.clipboard.writeText(textarea.value);
+                btn.innerText = "コピー完了！";
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.innerText = "コピー";
+                    btn.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                alert('コピーに失敗しました。');
+            }
+        });
+    });
+
+    // 堅牢なパースロジック (Pythonのstring_to_listの完全移植)
+    function stringToList(text) {
+        if (typeof text !== 'string') {
+            throw new Error("入力は文字列である必要があります。");
+        }
+
+        let cleanedText = text.trim();
+        let targetText = cleanedText;
+
+        const startIndex = cleanedText.indexOf("[");
+        const endIndex = cleanedText.indexOf("]", startIndex + 1);
+
+        if (startIndex !== -1 && endIndex !== -1 && startIndex < endIndex) {
+            targetText = cleanedText.substring(startIndex, endIndex + 1);
+            console.log("Info: 最初に出現する [] に囲まれた部分を抽出しました:", targetText);
+        } else {
+            console.log("Info: 有効な [] ペアが見つかりませんでした。元のテキスト全体で解析を試みます。");
+        }
+
+        // 1. JSONパースの試行
+        try {
+            let jsonReady = targetText
+                .replace(/'/g, '"')
+                .replace(/\"/g, '"');
+            
+            const result = JSON.parse(jsonReady);
+            if (Array.isArray(result)) {
+                console.log("Info: JSON.parse で解析に成功しました。");
+                return result;
+            }
+        } catch (e) {
+            console.log("Info: JSON.parse が失敗しました。柔軟な解析に移行します。");
+        }
+
+        // 2. 柔軟な解析のフォールバック処理
+        const lines = targetText.split("\n");
+        if (lines.length > 1 || (lines.length === 1 && !targetText.includes(","))) {
+            let processedLines = [];
+            lines.forEach(line => {
+                let cleanedLine = line.trim();
+                cleanedLine = cleanedLine.replace(/^[\[\s*'"・\-\**]+/, '').replace(/[\s*'"\]]+$/, '');
+                if (cleanedLine) {
+                    processedLines.push(cleanedLine);
+                }
+            });
+            if (processedLines.length > 0) {
+                console.log("Info: 改行またはリスト形式として解析に成功しました。");
+                return processedLines;
+            }
+        }
+
+        // 3. カンマ区切りのフォールバック
+        if (targetText.includes(",")) {
+            let splitItems = targetText.split(",");
+            let processedItems = [];
+            splitItems.forEach(item => {
+                let cleanedItem = item.trim();
+                cleanedItem = cleanedItem.replace(/^[\[\s*'"]+/, '').replace(/[\s*'"\]]+$/, '');
+                if (cleanedItem) {
+                    processedItems.push(cleanedItem);
+                }
+            });
+            if (processedItems.length > 0) {
+                console.log("Info: カンマ区切りとして解析に成功しました。");
+                return processedItems;
+            }
+        }
+
+        throw new Error("文字列を有効なリスト形式に変換できませんでした。");
+    }
+
+    // 各アクションボタンへのイベント割り当て
+    document.querySelectorAll('.action-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const type = btn.getAttribute('data-type');
+            const text = document.getElementById('text-input').value.trim();
+            const apiKey = apiKeyInput.value.trim();
+
+            if (!text) {
+                alert("入力テキストが空です。");
+                return;
+            }
+            if (!apiKey) {
+                alert("Gemini API Key を入力してください。");
+                return;
+            }
+
+            let prompt = "";
+            if (type === "Formalize") {
+                prompt = `「${text}」この文章を改善して、読みやすく丁寧な印象を与えるようにしてください。テキストのみを出力してください。リスト形式（['', '', ''] ）で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：${FORMALIZE_INPUT_EXAMPLE} 出力例：['${FORMALIZE_OUTPUT_EXAMPLE1}', '${FORMALIZE_OUTPUT_EXAMPLE2}', '${FORMALIZE_OUTPUT_EXAMPLE3}']`;
+            } else if (type === "Casualize") {
+                prompt = `「${text}」この文章を改善して、読みやすくカジュアルな印象を与えるようにしてください。日本語のテキストのみを出力してください。３項目のリスト形式で出力すること。（['', '', ''] ）で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：${CASUALIZE_INPUT_EXAMPLE} 出力例：['${CASUALIZE_OUTPUT_EXAMPLE1}', '${CASUALIZE_OUTPUT_EXAMPLE2}', '${CASUALIZE_OUTPUT_EXAMPLE3}']`;
+            } else if (type === "Generate") {
+                prompt = `「${text}」この文章の続きを自由に記述してください（対話としてではなく、同一話者の発しそうな、続きの文章にしてください）。テキストのみを出力してください。リスト形式（['', '', '']） で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：${GENERATE_INPUT_EXAMPLE} 出力例：['${GENERATE_OUTPUT_EXAMPLE1}', '${GENERATE_OUTPUT_EXAMPLE2}', '${GENERATE_OUTPUT_EXAMPLE3}']`;
+            } else if (type === "Samuraize") {
+                prompt = `「${text}」この文章を時代劇や落語のような言葉遣いに変換してください。外来語がある場合はできる限り昔にありそうなものに置き換えてください。テキストのみを出力してください。リスト形式（['', '', '']） で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：${SAMURAIZE_INPUT_EXAMPLE} 出力例：['${SAMURAIZE_OUTPUT_EXAMPLE1}', '${SAMURAIZE_OUTPUT_EXAMPLE2}', '${SAMURAIZE_OUTPUT_EXAMPLE3}']`;
+            } else if (type === "Sarcastify") {
+                prompt = `「${text}」この文章に皮肉なテイストに変更してください。テキストのみを出力してください。リスト形式（['', '', '']） で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：${SARACTASTIFY_INPUT_EXAMPLE} 出力例：['${SARACTASTIFY_OUTPUT_EXAMPLE1}', '${SARACTASTIFY_OUTPUT_EXAMPLE2}', '${SARACTASTIFY_OUTPUT_EXAMPLE3}']`;
+            } else if (type === "Kansai") {
+                prompt = `「${text}」この文章を関西弁に変換してください。正確さより面白さを優先し、テキストのみを出力してください。リスト形式（['', '', '']） で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：${KANSAI_INPUT_EXAMPLE} 出力例：['${KANSAI_OUTPUT_EXAMPLE1}', '${KANSAI_OUTPUT_EXAMPLE2}', '${KANSAI_OUTPUT_EXAMPLE3}']`;
+            } else if (type === "Tohoku") {
+                prompt = `「${text}」この文章を東北弁に変換してください。正確さより面白さを優先し、テキストのみを出力してください。リスト形式（['', '', '']） で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：${TOHOKU_INPUT_EXAMPLE} 出力例：['${TOHOKU_OUTPUT_EXAMPLE1}', '${TOHOKU_OUTPUT_EXAMPLE2}', '${TOHOKU_OUTPUT_EXAMPLE3}']`;
+            } else {
+                prompt = `「${text}」この文章をわかりやすく改善して、改善後のテキストのみを出力してください。リスト形式（['', '', '']） で、3 タイプ出力をお願いします。また、文字列内に改行コードは含めないでください。入力例：お疲れ様です。ご迷惑をお掛けして大変申し訳ありません自分の中では格納したつもりでパソコン上にもフォルダが残っていない状態です。何かの不手際で消えてしまったのだと思います。もし実施前のフォルダがある様でしたら再格納は可能なのですが・・・ 出力例：['お疲れ様です。ご迷惑をおかけし、大変申し訳ございません。確認したところ、対象のフォルダがパソコン上に存在せず、格納したつもりでしたが、私の操作ミスで削除してしまったようです。もし、作業前のフォルダが残っていましたら、再度格納し直すことが可能です。', 'お疲れ様です。ご迷惑をおかけして申し訳ありません。フォルダが見当たらず、恐らく私の操作ミスで削除してしまったようです。もし、元のフォルダがあれば再格納できます。', 'お疲れ様です。すみません、フォルダ消しちゃったみたいです。おそらく操作ミスです。もし元のフォルダが残ってたら、もう一回入れ直せます。']`;
+            }
+
+            btn.disabled = true;
+            const originalText = btn.innerText;
+            btn.innerText = "送信中...";
+
+            document.getElementById('result-output1').value = "";
+            document.getElementById('result-output2').value = "";
+            document.getElementById('result-output3').value = "";
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{ text: prompt }]
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const responseText = data.candidates[0].content.parts[0].text;
+
+                const listResponses = stringToList(responseText);
+
+                document.getElementById('result-output1').value = listResponses[0] || "";
+                document.getElementById('result-output2').value = listResponses[1] || "";
+                document.getElementById('result-output3').value = listResponses[2] || "";
+
+            } catch (err) {
+                alert(`エラーが発生しました: ${err.message}\nAPIキーが正しいか、またはネットワーク接続を確認してください。`);
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = originalText;
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
